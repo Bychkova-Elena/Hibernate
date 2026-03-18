@@ -14,58 +14,32 @@ public class Main {
 
         SessionFactory sessionFactory = context.getBean(SessionFactory.class);
 
-        //CREATE
+        Movie movie = new Movie("Назад в будущее", "Комедия", 1985);
+        System.out.println("Объект в состоянии transient");
+
         Session session = sessionFactory.openSession();
-
         session.beginTransaction();
-        Movie movie1 = new Movie("Назад в будущее", "Комедия", 1985);
-        Movie movie2 = new Movie("Криминальное чтиво", "Драма", 1994);
-        Movie movie3 = new Movie("Молчание мышат", "Драма", 1991);
-
-        session.persist(movie1);
-        session.persist(movie2);
-        session.persist(movie3);
+        session.persist(movie);
+        System.out.println("Объект в состоянии persist");
         session.getTransaction().commit();
-
         session.close();
+        System.out.println("Объект в состоянии detached");
 
-        //READ
-        Session session2 = sessionFactory.openSession();
-        List<Movie> moviesList = session2.createQuery("FROM Movie", Movie.class).list();
+        movie.setTitle("Назад в будущее 2");
 
-        System.out.println("All movie:");
-        for (Movie m : moviesList) {
-            System.out.println(m.toString());
-        }
+        session = sessionFactory.openSession();
+        session.beginTransaction();
+        session.merge(movie);
+        System.out.println("Объект в состоянии persist");
+        session.getTransaction().commit();
+        session.close();
+        System.out.println("Объект в состоянии detached");
 
-        List<Movie> dramasMovie = session2.createQuery(
-                "select m from Movie m where m.genre = 'Драма'", Movie.class
-        ).list();
-
-        System.out.println("dramasMovie:");
-        for (Movie dm : dramasMovie) {
-            System.out.println(dm);
-        }
-
-        //UPDATE
-        session2.beginTransaction();
-        Movie updMovie = session2.get(Movie.class, 3L);
-        updMovie.setTitle("Молчание ягнят");
-        session2.getTransaction().commit();
-
-        //DELETE
-        session2.beginTransaction();
-        Movie delMovie = session2.get(Movie.class, 1L);
-        session2.delete(delMovie);
-        session2.getTransaction().commit();
-
-        //READ
-        List<Movie> movies = session2.createQuery("SELECT m FROM Movie m", Movie.class).list();
-        System.out.println("All movie:");
-        for (Movie m : movies) {
-            System.out.println(m.toString());
-        }
-
-        session2.close();
+        session = sessionFactory.openSession();
+        session.beginTransaction();
+        session.remove(movie);
+        System.out.println("Объект в состоянии removed");
+        session.getTransaction().commit();
+        session.close();
     }
 }
