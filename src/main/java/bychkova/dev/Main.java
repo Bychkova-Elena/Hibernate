@@ -14,32 +14,40 @@ public class Main {
 
         SessionFactory sessionFactory = context.getBean(SessionFactory.class);
 
-        Movie movie = new Movie("Назад в будущее", "Комедия", 1985);
-        System.out.println("Объект в состоянии transient");
+        User user = new User("Lena");
+        UserProfile profile = new UserProfile(21, user);
 
         Session session = sessionFactory.openSession();
         session.beginTransaction();
-        session.persist(movie);
-        System.out.println("Объект в состоянии persist");
-        session.getTransaction().commit();
-        session.close();
-        System.out.println("Объект в состоянии detached");
+        try {
+            session.persist(user);
+            session.persist(profile);
+            session.getTransaction().commit();
 
-        movie.setTitle("Назад в будущее 2");
+            System.out.println("Profile data: username:" + profile);
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+            session.getTransaction().rollback();
+        }
+
+        session.close();
+
+        session = sessionFactory.openSession();
+        User userById = session.get(User.class, 1L);
+        System.out.println("Users profile: " + userById.getProfile());
+        session.close();
 
         session = sessionFactory.openSession();
         session.beginTransaction();
-        session.merge(movie);
-        System.out.println("Объект в состоянии persist");
-        session.getTransaction().commit();
-        session.close();
-        System.out.println("Объект в состоянии detached");
 
-        session = sessionFactory.openSession();
-        session.beginTransaction();
-        session.remove(movie);
-        System.out.println("Объект в состоянии removed");
-        session.getTransaction().commit();
+        try {
+            session.remove(profile);
+            session.remove(user);
+            session.getTransaction().commit();
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+            session.getTransaction().rollback();
+        }
         session.close();
     }
 }

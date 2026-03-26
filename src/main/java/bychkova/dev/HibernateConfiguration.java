@@ -10,6 +10,8 @@ public class HibernateConfiguration {
     public SessionFactory sessionFactory() {
         Configuration configuration = new Configuration();
         configuration.addAnnotatedClass(Movie.class);
+        configuration.addAnnotatedClass(User.class);
+        configuration.addAnnotatedClass(UserProfile.class);
 
         // Настройки подключения
         configuration.setProperty("hibernate.connection.driver_class", "org.postgresql.Driver");
