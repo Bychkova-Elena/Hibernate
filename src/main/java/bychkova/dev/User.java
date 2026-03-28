@@ -1,6 +1,7 @@
 package bychkova.dev;
 
 import javax.persistence.*;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -16,7 +17,18 @@ public class User {
     @OneToOne(mappedBy = "user")
     private UserProfile profile;
 
+    @OneToMany(mappedBy = "user")
+    private List<Post> posts;
+
     public User() {}
+
+    public List<Post> getPosts() {
+        return posts;
+    }
+
+    public void setPosts(List<Post> posts) {
+        this.posts = posts;
+    }
 
     public User(String username) {
         this.username = username;

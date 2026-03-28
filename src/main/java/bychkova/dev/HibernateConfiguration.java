@@ -12,6 +12,7 @@ public class HibernateConfiguration {
         configuration.addAnnotatedClass(Movie.class);
         configuration.addAnnotatedClass(User.class);
         configuration.addAnnotatedClass(UserProfile.class);
+        configuration.addAnnotatedClass(Post.class);
 
         // Настройки подключения
         configuration.setProperty("hibernate.connection.driver_class", "org.postgresql.Driver");

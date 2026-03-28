@@ -14,17 +14,24 @@ public class Main {
 
         SessionFactory sessionFactory = context.getBean(SessionFactory.class);
 
-        User user = new User("Lena");
-        UserProfile profile = new UserProfile(21, user);
+        User user1 = new User("Lena");
+        User user2 = new User("Bob");
+
+        Post post1 = new Post("Title1", user1);
+        Post post2 = new Post("Title2", user1);
+        Post post3 = new Post("Title3", user1);
+        Post post4 = new Post("Title4", user2);
 
         Session session = sessionFactory.openSession();
         session.beginTransaction();
         try {
-            session.persist(user);
-            session.persist(profile);
+            session.persist(user1);
+            session.persist(user2);
+            session.persist(post1);
+            session.persist(post2);
+            session.persist(post3);
+            session.persist(post4);
             session.getTransaction().commit();
-
-            System.out.println("Profile data: username:" + profile);
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
             session.getTransaction().rollback();
@@ -33,20 +40,13 @@ public class Main {
         session.close();
 
         session = sessionFactory.openSession();
-        User userById = session.get(User.class, 1L);
-        System.out.println("Users profile: " + userById.getProfile());
-        session.close();
 
-        session = sessionFactory.openSession();
-        session.beginTransaction();
+        List<Post> posts = session.createQuery(
+                "SELECT p FROM Post p LEFT JOIN FETCH p.user u LEFT JOIN FETCH u.profile", Post.class
+        ).getResultList();
 
-        try {
-            session.remove(profile);
-            session.remove(user);
-            session.getTransaction().commit();
-        } catch (Exception e) {
-            System.out.println("Error: " + e.getMessage());
-            session.getTransaction().rollback();
+        for (Post post : posts) {
+            System.out.println(post.getUser().getUsername());
         }
         session.close();
     }
