@@ -13,6 +13,8 @@ public class HibernateConfiguration {
         configuration.addAnnotatedClass(User.class);
         configuration.addAnnotatedClass(UserProfile.class);
         configuration.addAnnotatedClass(Post.class);
+        configuration.addAnnotatedClass(Course.class);
+        configuration.addAnnotatedClass(Student.class);
 
         // Настройки подключения
         configuration.setProperty("hibernate.connection.driver_class", "org.postgresql.Driver");
@@ -24,8 +26,7 @@ public class HibernateConfiguration {
         // Чтобы видеть SQL из Hibernate
         configuration.setProperty("hibernate.show_sql", "true");
 
-        // Стратегия управления схемой: для обучения используем create-drop
-        configuration.setProperty("hibernate.hbm2ddl.auto", "create-drop");
+        configuration.setProperty("hibernate.hbm2ddl.auto", "update");
 
         return configuration.buildSessionFactory();
     }
